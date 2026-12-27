@@ -1,0 +1,33 @@
+name: Build Fabric mod
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project
+        run: unzip -q killaura-fabric-1.21.11-build-ready.zip -d unpacked
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Build
+        run: cd unpacked/killaura && gradle build --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: killaura-fabric-1.21.11
+          path: unpacked/killaura/build/libs/*.jar 
